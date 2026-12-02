@@ -1,0 +1,83 @@
+# ==============================================================================
+# Diniz Adient SPS Kalite Kontrol Sistemi - Merkezi Fabrika Sunucusu Stack'i
+#
+# Tek komutla baslatma:
+#     docker compose up -d --build
+#
+# Erisim Adresleri (Fabrika Agindaki Her Cihazdan):
+#   1) Hat Yanindaki Operator Monitoru (Canli OK/NOK + Kamera/4x4 Analiz):
+#      http://<SUNUCU_IP>:8000
+#
+#   2) Muhendis / Vardiya Amiri Kalite Dashboard & PDF Rapor Ekrani:
+#      http://<SUNUCU_IP>:8501
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # SERVIS 1: Headless Vision Motoru + PLC Haberlesmesi + Operator Live Web HMI
+  # ----------------------------------------------------------------------------
+  vision-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: diniz-adient-vision-st1
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    # NOT: Linux fabrika sunucusunda fiziksel Basler GigE kamera (UDP broadcast)
+    # kullanilacaginda asagidaki satiri aktif edip 'ports' satirini kapatabilirsiniz:
+    # network_mode: host
+    environment:
+      - TZ=Europe/Istanbul
+      - STATION_ID=SPS-2026-001
+      - STATION_NAME=Istasyon 1
+      - DB_PATH=/app/data/uretim_kayitlari.db
+      - SAVED_IMAGES_DIR=/app/saved_images
+      - LOGS_DIR=/app/logs
+      - SPS_DIR=/app/SPS
+      - DASHBOARD_PORT=8501
+      - PLC_POLL_ENABLED=true
+      - AUTO_OPEN_BROWSER=false
+      # Sahada PLC IP degisirse config.ini'ye dokunmadan buradan ezilebilir:
+      # - PLC_IP=192.168.2.5
+      # - PLC_PORT=48898
+      # - PLC_TARGET_AMS=192.168.2.5.1.1
+    volumes:
+      - ./data:/app/data
+      - ./saved_images:/app/saved_images
+      - ./logs:/app/logs
+      - ./SPS:/app/SPS:ro
+      - ./config.ini:/app/config.ini:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ----------------------------------------------------------------------------
+  # SERVIS 2: Muhendis & Vardiya Amiri Kalite Dashboard & PDF Raporlama
+  # ----------------------------------------------------------------------------
+  quality-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: diniz-adient-dashboard
+    restart: unless-stopped
+    command: >
+      streamlit run dashboard.py
+      --server.port=8501
+      --server.address=0.0.0.0
+      --server.headless=true
+      --browser.gatherUsageStats=false
+    ports:
+      - "8501:8501"
+    environment:
+      - TZ=Europe/Istanbul
+      - DB_PATH=/app/data/uretim_kayitlari.db
+    volumes:
+      - ./data:/app/data
+      - ./saved_images:/app/saved_images:ro
+    depends_on:
+      vision-server:
+        condition: service_healthy

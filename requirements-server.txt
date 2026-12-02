@@ -1,0 +1,11 @@
+# Diniz Adient Vision Server (Headless Docker/Linux/Windows Server) Bagimliliklari
+# PyQt5 icermez — sunucuda X11/monitor olmadan hafif ve 7/24 kararli calisir.
+opencv-python-headless>=4.8.0
+numpy>=1.24.0
+pandas>=2.0.0
+pyarrow>=14.0.0
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+streamlit>=1.31.0
+reportlab>=4.0.0
+Pillow>=10.0.0

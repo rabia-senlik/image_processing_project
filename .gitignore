@@ -1,0 +1,49 @@
+# --- Gizli / Yapilandirma / PLC Baglanti Bilgileri ---
+config.ini
+*.local.ini
+.env
+.env.*
+*.key
+*.pem
+*.secret
+
+# --- Gorseller & Test Veri Setleri ---
+SPS/
+saved_images/
+assets/
+*.jpg
+*.jpeg
+*.png
+*.jfif
+*.bmp
+*.tiff
+*.webp
+
+# --- Veritabani & Kalici Veri ---
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# --- Loglar & Rapor Ciktiları ---
+logs/
+*.log
+*.docx
+*.pdf
+
+# --- Python / IDE / Arac Onbellegi ---
+__pycache__/
+*.py[cod]
+*$py.class
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

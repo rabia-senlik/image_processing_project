@@ -1,0 +1,20 @@
+# Docker build baglami disinda birakilacak yerel / gecici dosyalar
+__pycache__/
+*.pyc
+*.pyo
+.ruff_cache/
+.git/
+.gitignore
+*.docx
+uretim_kayitlari.db
+uretim_kayitlari.db-shm
+uretim_kayitlari.db-wal
+logs/
+saved_images/
+data/
+SPS/
+*.bat
+denem.py
+roi_calibrator.py
+uiMain.py
+main.py
